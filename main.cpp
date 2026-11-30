@@ -28,10 +28,13 @@ bool readGraph(const string& filename, int& n, int& start, Edges& edges) {
 }
 
 int main(int argc, char* argv[]) {
-    vector<string> files = {
-        "graph_small.txt", "graph_large_weights.txt", "graph_disconnected.txt",
-        "graph_many_vertices.txt", "graph_dense.txt"
-    };
+   vector<string> files = {
+    "directed_large_weights.txt",
+    "directed_many_vertices.txt",
+    "directed_dense_edges.txt",
+    "directed_acyclic_dag.txt",
+    "directed_one_way_components.txt"
+};
     if (argc > 1) files.assign(argv + 1, argv + argc);
 
     for (const string& filename : files) {
