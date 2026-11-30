@@ -22,7 +22,6 @@ std::vector<long long> shortestPaths(
         long long weight = static_cast<long long>(w);
         if (weight < Q[u][v]) {
             Q[u][v] = weight;
-            Q[v][u] = weight;
         }
     }
     
