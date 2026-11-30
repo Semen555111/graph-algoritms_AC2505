@@ -18,7 +18,6 @@ namespace levit {
 
         for (const auto& [fromVertex, toVertex, weight] : edges) {
             graph[fromVertex].push_back({ toVertex, weight });
-            graph[toVertex].push_back({ fromVertex, weight });
         }
 
         std::vector<long long> distance(vertexCount, INF);
