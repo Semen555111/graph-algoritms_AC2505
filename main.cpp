@@ -47,3 +47,9 @@ int main(int argc, char* argv[]) {
         compareAlgorithms(n, edges, start);
     }
 }
+
+// .\shortest_paths.exe directed_large_weights.txt
+// .\shortest_paths.exe directed_many_vertices.txt
+// .\shortest_paths.exe directed_dense_edges.txt
+// .\shortest_paths.exe directed_acyclic_dag.txt
+// .\shortest_paths.exe directed_one_way_components.txt
