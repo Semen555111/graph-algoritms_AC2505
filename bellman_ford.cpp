@@ -1,4 +1,3 @@
-
 #include <vector>
 #include <tuple>
 
@@ -22,12 +21,6 @@ std::vector<long long> shortestPaths(
             // Путь из u в v
             if (dist[u] != INF && dist[u] + w < dist[v]) {
                 dist[v] = dist[u] + w;
-                changed = true;
-            }
-
-            // Путь из v в u (граф неориентированный)
-            if (dist[v] != INF && dist[v] + w < dist[u]) {
-                dist[u] = dist[v] + w;
                 changed = true;
             }
         }
