@@ -20,7 +20,6 @@ std::vector<long long> shortestPaths(
     // Заполняем граф рёбрами
     for (const auto& [u, v, w] : edges) {
         graph[u].push_back({v, w});
-        graph[v].push_back({u, w});
     }
 
     // Изначально все расстояния бесконечны
