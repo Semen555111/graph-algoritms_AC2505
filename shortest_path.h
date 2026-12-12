@@ -1,17 +1,34 @@
-#ifndef SHORTEST_PATHS_H
-#define SHORTEST_PATHS_H
 
-#include <vector>
-#include <tuple>
+#pragma once
+
 #include <limits>
+#include <tuple>
+#include <vector>
 
-constexpr long long INF =
-    std::numeric_limits<long long>::max() / 4;
-std::vector<long long> shortestPaths(
-    int n,
-    const std::vector<std::tuple<int, int, int>>& edges,
-    int start
-);
+using Edges = std::vector<std::tuple<int, int, int>>;
+constexpr long long INF = std::numeric_limits<long long>::max() / 4;
 
-#endif
+struct PathResult {
+    std::vector<int> path;
+    long long distance = INF;
+};
 
+namespace dijkstra {
+    PathResult shortestPaths(int, const Edges&, int, int);
+}
+
+namespace bellman_ford {
+    PathResult shortestPaths(int, const Edges&, int, int);
+}
+
+namespace floyd_warshall {
+    PathResult shortestPaths(int, const Edges&, int, int);
+}
+
+namespace levit {
+    PathResult shortestPaths(int, const Edges&, int, int);
+}
+
+namespace johnson {
+    PathResult shortestPaths(int, const Edges&, int, int);
+}

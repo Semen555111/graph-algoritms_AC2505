@@ -1,72 +1,120 @@
+
+#include "shortest_path.h"
+#include <algorithm>
 #include <chrono>
+#include <exception>
 #include <iomanip>
 #include <iostream>
-#include <limits>
-#include <stdexcept>
-#include <string>
-#include <tuple>
-#include <vector>
 
 using namespace std;
-using Edges = vector<tuple<int, int, int>>;
-using Distances = vector<long long>;
-
-// Все алгоритмы получают одинаковые входные данные и возвращают расстояния.
-namespace dijkstra { Distances shortestPaths(int, const Edges&, int); }
-namespace bellman_ford { Distances shortestPaths(int, const Edges&, int); }
-namespace floyd_warshall { Distances shortestPaths(int, const Edges&, int); }
-namespace levit { Distances shortestPaths(int, const Edges&, int); }
-namespace johnson { Distances shortestPaths(int, const Edges&, int); }
 
 struct Algorithm {
     const char* name;
-    Distances (*run)(int, const Edges&, int);
+    PathResult (*run)(int, const Edges&, int, int);
 };
 
-// Выводим только первые 10 расстояний, чтобы не загромождать консоль.
-void printDistances(const Distances& distances) {
-    const long long INF = numeric_limits<long long>::max() / 4;
-    cout << " DIST:";
-    for (size_t i = 0; i < distances.size() && i < 10; ++i) {
-        if (distances[i] == INF) cout << " INF";
-        else cout << ' ' << distances[i];
+bool validResult(const PathResult& r, int n, const Edges& edges,
+                 int start, int finish) {
+    if (r.path.empty())
+        return start != finish && r.distance == INF;
+
+    if (r.path.front() != start || r.path.back() != finish ||
+        r.path.size() > static_cast<size_t>(n))
+        return false;
+
+    long long sum = 0;
+
+    for (size_t i = 1; i < r.path.size(); ++i) {
+        int u = r.path[i - 1], v = r.path[i];
+
+        if (u < 0 || u >= n || v < 0 || v >= n)
+            return false;
+
+        long long w = INF;
+
+        for (const auto& [a, b, weight] : edges)
+            if (a == u && b == v)
+                w = min(w, (long long)weight);
+
+        if (w == INF || sum > INF - w)
+            return false;
+
+        sum += w;
     }
-    if (distances.size() > 10) cout << " ...";
-    cout << '\n';
+
+    return sum == r.distance;
 }
 
-void compareAlgorithms(int n, const Edges& edges, int start) {
+void compareAlgorithms(int n, const Edges& edges,
+                       int start, int finish) {
+
     const Algorithm algorithms[] = {
+#if defined(ONLY_DIJKSTRA)
+        {"Dijkstra", dijkstra::shortestPaths}
+#elif defined(ONLY_BELLMAN)
+        {"Bellman-Ford", bellman_ford::shortestPaths}
+#elif defined(ONLY_FLOYD)
+        {"Floyd-Warshall", floyd_warshall::shortestPaths}
+#elif defined(ONLY_LEVIT)
+        {"Levit", levit::shortestPaths}
+#elif defined(ONLY_JOHNSON)
+        {"Johnson", johnson::shortestPaths}
+#else
         {"Dijkstra", dijkstra::shortestPaths},
         {"Bellman-Ford", bellman_ford::shortestPaths},
         {"Floyd-Warshall", floyd_warshall::shortestPaths},
         {"Levit", levit::shortestPaths},
         {"Johnson", johnson::shortestPaths}
+#endif
     };
 
-    Distances reference; // Результат первого реализованного алгоритма.
-    for (const Algorithm& algorithm : algorithms) {
+    bool hasReference = false;
+    long long reference = INF;
+
+    for (const auto& algorithm : algorithms) {
         try {
             auto begin = chrono::steady_clock::now();
-            Distances distances = algorithm.run(n, edges, start);
+
+            PathResult r = algorithm.run(n, edges, start, finish);
+
             auto end = chrono::steady_clock::now();
 
-            if (distances.size() != static_cast<size_t>(n) || distances[start] != 0)
-                throw runtime_error("INVALID_RESULT");
+            double ms = chrono::duration<double, milli>(
+                end - begin
+            ).count();
 
-            double ms = chrono::duration<double, milli>(end - begin).count();
-            cout << left << setw(16) << algorithm.name << " ALGO_MS="
-                 << fixed << setprecision(4) << ms;
+            cout << left << setw(16) << algorithm.name
+                 << " ALGO_MS=" << fixed << setprecision(4) << ms;
 
-            if (reference.empty()) {
-                reference = distances;
+            if (!validResult(r, n, edges, start, finish)) {
+                cout << " INVALID_RESULT\n";
+                continue;
+            }
+
+            if (!hasReference) {
+                reference = r.distance;
+                hasReference = true;
                 cout << " BASELINE";
             } else {
-                cout << (distances == reference ? " MATCH" : " MISMATCH");
+                cout << (r.distance == reference ? " MATCH" : " MISMATCH");
             }
-            printDistances(distances);
-        } catch (const exception& error) {
-            cout << algorithm.name << " " << error.what() << '\n';
+
+            if (r.path.empty()) {
+                cout << " PATH=NONE WEIGHT=INF\n";
+                continue;
+            }
+
+            cout << " PATH=";
+
+            for (size_t i = 0; i < r.path.size(); ++i) {
+                if (i) cout << "->";
+                cout << r.path[i];
+            }
+
+            cout << " WEIGHT=" << r.distance << '\n';
+
+        } catch (const exception& e) {
+            cout << algorithm.name << " ERROR=" << e.what() << '\n';
         }
     }
 }
