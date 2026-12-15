@@ -1,27 +1,33 @@
+#include "shortest_path.h"
 #include <vector>
-#include <tuple>
 #include <queue>
 #include <limits>
 #include <utility>
+#include <algorithm>
 
 namespace levit {
 
-    std::vector<long long> shortestPaths(
+    PathResult shortestPaths(
         int vertexCount,
-        const std::vector<std::tuple<int, int, int>>& edges,
-        int startVertex
+        const Edges& edges,
+        int startVertex,
+        int finishVertex
     ) {
         const long long INF =
             std::numeric_limits<long long>::max() / 4;
 
+        if (startVertex == finishVertex)
+            return {{startVertex}, 0};
+
         std::vector<std::vector<std::pair<int, int>>> graph(vertexCount);
 
         for (const auto& [fromVertex, toVertex, weight] : edges) {
-            graph[fromVertex].push_back({ toVertex, weight });
+            graph[fromVertex].push_back({toVertex, weight});
         }
 
         std::vector<long long> distance(vertexCount, INF);
         std::vector<int> vertexState(vertexCount, 0);
+        std::vector<int> previousVertex(vertexCount, -1);
 
         std::queue<int> mainQueue;
         std::queue<int> urgentQueue;
@@ -52,6 +58,7 @@ namespace levit {
                     continue;
 
                 distance[neighborVertex] = newDistance;
+                previousVertex[neighborVertex] = currentVertex;
 
                 if (vertexState[neighborVertex] == 0) {
                     mainQueue.push(neighborVertex);
@@ -64,7 +71,19 @@ namespace levit {
             }
         }
 
-        return distance;
+        if (distance[finishVertex] == INF)
+            return {};
+
+        std::vector<int> path;
+
+        for (int vertex = finishVertex; vertex != -1;
+             vertex = previousVertex[vertex]) {
+            path.push_back(vertex);
+        }
+
+        std::reverse(path.begin(), path.end());
+
+        return {path, distance[finishVertex]};
     }
 
 }
